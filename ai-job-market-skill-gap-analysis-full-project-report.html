@@ -1,0 +1,679 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Job Market &amp; Skill Gap Analysis Report</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;color:#1f2328;background:#ffffff}
+  .container{max-width:800px;margin:0 auto;padding:32px 24px}
+
+  /* Header */
+  .report-header{background:#1a2744;color:#fff;padding:36px 32px 28px;border-radius:8px;margin-bottom:32px}
+  .report-header h1{font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-0.3px}
+  .report-header p{font-size:13px;color:#a9b8d4;margin-bottom:4px}
+  .header-meta{display:flex;gap:24px;margin-top:16px;flex-wrap:wrap}
+  .header-meta span{font-size:12px;color:#c5d0e6;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:4px}
+
+  /* Section headers */
+  h2{font-size:16px;font-weight:700;color:#1a2744;border-left:4px solid #3b82d4;padding-left:12px;margin:32px 0 14px}
+  h3{font-size:14px;font-weight:600;color:#1f2328;margin:20px 0 8px}
+
+  /* KPI Cards */
+  .kpi-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .kpi-card{flex:1;min-width:140px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px;text-align:center}
+  .kpi-card .value{font-size:28px;font-weight:700;color:#3b82d4;line-height:1.1}
+  .kpi-card .label{font-size:11px;color:#57606a;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .kpi-card .sub{font-size:11px;color:#57606a;margin-top:3px}
+  .kpi-accent .value{color:#e74c3c}
+  .kpi-green .value{color:#27ae60}
+  .kpi-purple .value{color:#8e44ad}
+  .kpi-orange .value{color:#e67e22}
+
+  /* Intro / narrative */
+  p.lead{font-size:14px;color:#1f2328;margin-bottom:12px;line-height:1.7}
+  p{font-size:13.5px;color:#1f2328;line-height:1.65;margin-bottom:10px}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;margin:12px 0 20px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:#1a2744;color:#fff;padding:9px 12px;text-align:left;font-weight:600}
+  tbody tr:nth-child(even){background:#f7f8fa}
+  tbody td{padding:8px 12px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+  .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .badge-red{background:#fde8e8;color:#c0392b}
+  .badge-orange{background:#fef3e2;color:#d35400}
+  .badge-green{background:#e9f7ef;color:#1a7a40}
+  .badge-blue{background:#e8f0fe;color:#2563eb}
+  .badge-above{background:#e9f7ef;color:#1a7a40}
+  .badge-below{background:#fde8e8;color:#c0392b}
+
+  /* SQL blocks */
+  .sql-block{background:#0d1117;color:#e6edf3;font-family:"Cascadia Code","Consolas",monospace;font-size:12px;padding:14px 16px;border-radius:6px;margin:8px 0 10px;overflow-x:auto;line-height:1.5}
+  .sql-kw{color:#ff7b72}
+  .sql-fn{color:#d2a8ff}
+  .sql-str{color:#a5d6ff}
+  .sql-cmt{color:#8b949e;font-style:italic}
+
+  /* Insight boxes */
+  .insight-box{border-left:3px solid #3b82d4;background:#f0f6ff;padding:12px 16px;margin:14px 0;border-radius:0 6px 6px 0}
+  .insight-box.red{border-color:#e74c3c;background:#fff5f5}
+  .insight-box.green{border-color:#27ae60;background:#f0faf4}
+  .insight-box.purple{border-color:#8e44ad;background:#f9f4ff}
+  .insight-box.orange{border-color:#e67e22;background:#fff8f0}
+  .insight-box ul{margin:4px 0 0 16px}
+  .insight-box li{font-size:13px;margin-bottom:3px;color:#1f2328}
+  .insight-box strong{font-size:13px}
+
+  /* Section divider */
+  .divider{border:none;border-top:1px solid #e5e7eb;margin:28px 0}
+
+  /* Recommendation items */
+  .rec-item{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+  .rec-num{flex-shrink:0;width:28px;height:28px;background:#3b82d4;color:#fff;border-radius:50%;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .rec-text{flex:1}
+  .rec-text strong{font-size:13.5px;display:block;color:#1a2744}
+  .rec-text span{font-size:12.5px;color:#57606a}
+
+  /* Column layout */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+  @media(max-width:580px){.two-col{grid-template-columns:1fr}.kpi-row{flex-direction:column}.header-meta{flex-direction:column}}
+
+  /* Footer */
+  .footer{text-align:center;font-size:11px;color:#57606a;border-top:1px solid #e5e7eb;margin-top:48px;padding-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+
+  
+  <div class="report-header">
+    <h1>AI Job Market &amp; Skill Gap Analysis</h1>
+    <p>Using SQL and Python — Complete Project Report</p>
+    <p>Indian AI &amp; Data Industry | 2023–2026 | 8 Cities · 7 Industries · 10 Job Roles</p>
+    <div class="header-meta">
+      <span>Dataset: job_market_cleaned.xlsx</span>
+      <span>400 Records × 16 Columns</span>
+      <span>Tools: Python · Pandas · NumPy · SQLite · SQL</span>
+      <span>Analyst: AI Job Market Project</span>
+    </div>
+  </div>
+
+
+  
+  <h2>1. Project Introduction</h2>
+  <p class="lead">
+    The rapid growth of Artificial Intelligence is transforming the Indian job market at an unprecedented pace.
+    Organizations across every sector — from Banking &amp; Financial Services to Healthcare and E-commerce —
+    are aggressively hiring for AI and data roles, yet the qualified candidate supply consistently falls short of demand.
+    This project uses SQL queries and Python data analysis to quantify that gap, identify which skills are most scarce,
+    compare salary opportunities across cities and industries, and generate actionable insights for students,
+    job seekers, and HR teams.
+  </p>
+
+
+  
+  <h2>2. Problem Statement</h2>
+  <p>Despite growing investment in AI, there is a significant disconnect between the AI skills employers demand
+  and the talent the market supplies. Key questions this project answers:</p>
+  <ul style="margin:8px 0 0 20px;font-size:13.5px;line-height:1.9">
+    <li>Which specific AI skills have the largest demand–supply gap?</li>
+    <li>Which industries face the most critical talent shortages?</li>
+    <li>How do salaries vary by city, industry, and job role?</li>
+    <li>Which roles offer compensation above the market average?</li>
+    <li>What can students prioritize to maximize employability?</li>
+  </ul>
+
+
+  
+  <h2>3. Dataset Description</h2>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="value">400</div><div class="label">Total Records</div></div>
+    <div class="kpi-card"><div class="value">16</div><div class="label">Columns</div></div>
+    <div class="kpi-card kpi-accent"><div class="value">8</div><div class="label">Cities</div></div>
+    <div class="kpi-card kpi-purple"><div class="value">7</div><div class="label">Industries</div></div>
+    <div class="kpi-card kpi-green"><div class="value">10</div><div class="label">Job Roles</div></div>
+    <div class="kpi-card kpi-orange"><div class="value">20</div><div class="label">Skills</div></div>
+  </div>
+
+  <p>The dataset covers the Indian AI job market from 2023 to 2026. Each row represents one skill–job–city–industry observation with demand, supply, and salary metrics.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Column Name</th><th>Data Type</th><th>Business Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Record_ID</td><td>String</td><td>Unique identifier (JMSG-0001 to JMSG-0400)</td></tr>
+        <tr><td>2</td><td>Year</td><td>Integer</td><td>Observation year — 2023, 2024, 2025, or 2026</td></tr>
+        <tr><td>3</td><td>City</td><td>String</td><td>Indian city: Bengaluru, Mumbai, Delhi NCR, Gurugram, Hyderabad, Pune, Chennai, Kochi</td></tr>
+        <tr><td>4</td><td>Job_Role</td><td>String</td><td>AI/data role: ML Engineer, Data Scientist, NLP Engineer, Generative AI Developer, etc.</td></tr>
+        <tr><td>5</td><td>Industry</td><td>String</td><td>Sector: IT Services, BFSI, E-commerce, Healthcare, Education, Manufacturing, Telecom</td></tr>
+        <tr><td>6</td><td>Skill</td><td>String</td><td>Specific skill assessed (e.g., Python, MLOps, Generative AI / LLMs)</td></tr>
+        <tr><td>7</td><td>Skill_Category</td><td>String</td><td>Broad group: AI/ML, Cloud, Data, Programming, BI Tools, Soft Skill</td></tr>
+        <tr><td>8</td><td>Job_Postings_Count</td><td>Integer</td><td>Simulated count of relevant job postings mentioning this skill</td></tr>
+        <tr><td>9</td><td>Skill_Demand_Score</td><td>Float (0–100)</td><td>Employer demand index — how much employers want this skill</td></tr>
+        <tr><td>10</td><td>Candidate_Supply_Score</td><td>Float (0–100)</td><td>Candidate availability index — how many qualified candidates exist</td></tr>
+        <tr><td>11</td><td>Skill_Gap_Score</td><td>Float</td><td>Demand – Supply. Positive = shortage; negative = oversupply</td></tr>
+        <tr><td>12</td><td>Gap_Status</td><td>String</td><td>Critical Shortage / Shortage / Balanced / Oversupply (derived from gap score)</td></tr>
+        <tr><td>13</td><td>Average_Salary_LPA</td><td>Float</td><td>Average annual salary in Indian Lakh Rupees for this role-skill combination</td></tr>
+        <tr><td>14</td><td>Projected_Skill_Growth_Pct</td><td>Float</td><td>Illustrative projected growth rate of this skill over the next period</td></tr>
+        <tr><td>15</td><td>AI_Automation_Exposure_Pct</td><td>Integer</td><td>Percentage exposure of this skill to AI automation risk</td></tr>
+        <tr><td>16</td><td>Estimated_Training_Weeks</td><td>Integer</td><td>Estimated weeks of training needed to acquire this skill</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Coverage</h3>
+  <div class="two-col">
+    <div>
+      <p><strong>Cities (8):</strong> Bengaluru, Mumbai, Delhi NCR, Gurugram, Hyderabad, Pune, Chennai, Kochi</p>
+      <p><strong>Industries (7):</strong> IT Services (103 records), E-commerce (67), BFSI (67), Healthcare (51), Manufacturing (40), Telecom (36), Education (36)</p>
+    </div>
+    <div>
+      <p><strong>Years:</strong> 2023 (96), 2024 (101), 2025 (112), 2026 (91)</p>
+      <p><strong>Skill Categories:</strong> AI/ML (115), Data (78), BI Tools (69), Cloud (49), Soft Skill (45), Programming (44)</p>
+    </div>
+  </div>
+
+
+  
+  <h2>4. Data Cleaning &amp; Preprocessing</h2>
+
+  <div class="kpi-row">
+    <div class="kpi-card kpi-green"><div class="value">0</div><div class="label">Missing Values</div></div>
+    <div class="kpi-card kpi-green"><div class="value">0</div><div class="label">Duplicates</div></div>
+    <div class="kpi-card kpi-green"><div class="value">0</div><div class="label">Invalid Salaries</div></div>
+    <div class="kpi-card kpi-green"><div class="value">0</div><div class="label">Gap Mismatches</div></div>
+  </div>
+
+  <p>Python (Pandas) was used to perform a complete data quality audit:</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Check</th><th>Method</th><th>Result</th><th>Action Taken</th></tr></thead>
+      <tbody>
+        <tr><td>Missing values</td><td>df.isnull().sum()</td><td>✅ 0 across all 16 columns</td><td>None required</td></tr>
+        <tr><td>Duplicate rows</td><td>df.duplicated().sum()</td><td>✅ 0 duplicates</td><td>None required</td></tr>
+        <tr><td>Data types</td><td>df.dtypes</td><td>✅ Correct — numeric cols float64/int64</td><td>None required</td></tr>
+        <tr><td>Negative salaries</td><td>(df['Average_Salary_LPA'] &lt; 0).sum()</td><td>✅ 0 negative values</td><td>None required</td></tr>
+        <tr><td>Gap score consistency</td><td>Demand – Supply = Gap_Score</td><td>✅ 0 mismatches</td><td>None required</td></tr>
+        <tr><td>Categorical values</td><td>df[col].unique()</td><td>✅ Consistent labels (e.g. "Critical Shortage")</td><td>None required</td></tr>
+        <tr><td>Salary range</td><td>df.describe()</td><td>Min: 7.6 LPA, Max: 33.7 LPA — realistic range</td><td>None required</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight-box green">
+    <strong>Data Quality Verdict:</strong> The dataset is clean and analysis-ready. No missing values, no duplicates, all data types are correct, and all business rules (Gap = Demand − Supply) are consistent across all 400 records. No preprocessing transformations were needed.
+  </div>
+
+
+  
+  <h2>5. SQL Analysis &amp; Outputs</h2>
+  <p>The dataset was loaded into a SQLite in-memory database using Python's <code>sqlite3</code> library and <code>pandas.DataFrame.to_sql()</code>. All queries were executed using <code>pd.read_sql_query()</code>.</p>
+
+  
+  <h3>Q1 — Which skill has the highest Skill Gap Score?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Skill, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Skill_Gap_Score), 2) <span class="sql-kw">AS</span> Avg_Skill_Gap_Score<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> Skill<br /><span class="sql-kw">ORDER BY</span> Avg_Skill_Gap_Score <span class="sql-kw">DESC</span><br /><span class="sql-kw">LIMIT</span> 5;</div>
+  <p><em>Query logic:</em> Groups all 400 records by Skill, computes the average gap score per skill, and orders descending to surface the most under-supplied skills.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Rank</th><th>Skill</th><th>Avg Skill Gap Score</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Generative AI / LLMs</strong></td><td><strong>65.70</strong></td><td><span class="badge badge-red">Most Critical</span></td></tr>
+        <tr><td>2</td><td>MLOps</td><td>55.66</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>3</td><td>Computer Vision</td><td>54.49</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>4</td><td>Machine Learning</td><td>48.59</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>5</td><td>Deep Learning</td><td>48.56</td><td><span class="badge badge-orange">High</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box red">
+    <strong>Business Significance:</strong> Generative AI / LLMs has the highest gap of 65.70 — meaning demand is nearly double the available supply. Organizations building GenAI products face the most acute talent shortage in the market.
+  </div>
+
+  
+  <h3>Q2 — What is the average Demand Score?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Skill_Demand_Score), 2) <span class="sql-kw">AS</span> Average_Demand_Score<br /><span class="sql-kw">FROM</span> job_market;</div>
+  <p><em>Query logic:</em> Simple aggregation of all 400 Skill_Demand_Score values to get the market-wide average employer demand index.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Value</th><th>Scale</th></tr></thead>
+      <tbody><tr><td>Average Demand Score</td><td><strong>73.29 / 100</strong></td><td>High demand across the board</td></tr></tbody>
+    </table>
+  </div>
+  <div class="insight-box">
+    <strong>Business Significance:</strong> At 73.29/100, employers across all industries are showing strong demand for AI skills. The market is actively hiring, but supply (43.45) is far behind — a gap of nearly 30 points.
+  </div>
+
+  
+  <h3>Q3 — What is the average Supply Score?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Candidate_Supply_Score), 2) <span class="sql-kw">AS</span> Average_Supply_Score<br /><span class="sql-kw">FROM</span> job_market;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Value</th><th>Vs Demand</th></tr></thead>
+      <tbody><tr><td>Average Supply Score</td><td><strong>43.45 / 100</strong></td><td>29.84 points below demand (73.29)</td></tr></tbody>
+    </table>
+  </div>
+  <div class="insight-box red">
+    <strong>Business Significance:</strong> The talent pipeline is at 43.45% of what employers need. Only about 59% of AI job demand is currently met by candidate supply, confirming a structural market-wide talent deficit.
+  </div>
+
+  
+  <h3>Key Performance Indicators</h3>
+  <div class="kpi-row">
+    <div class="kpi-card kpi-accent">
+      <div class="value">73.29</div>
+      <div class="label">Avg Demand Score</div>
+      <div class="sub">Out of 100 — High employer demand</div>
+    </div>
+    <div class="kpi-card kpi-green">
+      <div class="value">43.45</div>
+      <div class="label">Avg Supply Score</div>
+      <div class="sub">Only 59% of demand met by supply</div>
+    </div>
+    <div class="kpi-card kpi-blue" style="--kpi-c:#3b82d4">
+      <div class="value" style="color:#3b82d4">18.72</div>
+      <div class="label">Avg Salary (LPA)</div>
+      <div class="sub">Range: 7.6 – 33.7 LPA</div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="value">29.84</div>
+      <div class="label">Avg Skill Gap Score</div>
+      <div class="sub">Market-wide demand–supply gap</div>
+    </div>
+  </div>
+
+  
+  <h3>Q4 — Which industry has the highest average Skill Gap Score?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Industry, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Skill_Gap_Score), 2) <span class="sql-kw">AS</span> Avg_Skill_Gap<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> Industry<br /><span class="sql-kw">ORDER BY</span> Avg_Skill_Gap <span class="sql-kw">DESC</span>;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Industry</th><th>Avg Skill Gap Score</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Education</strong></td><td><strong>35.36</strong></td><td><span class="badge badge-red">Highest Gap</span></td></tr>
+        <tr><td>Healthcare</td><td>32.04</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>E-commerce</td><td>31.59</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>Manufacturing</td><td>30.06</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>IT Services</td><td>28.39</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>BFSI</td><td>28.33</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>Telecommunications</td><td>24.66</td><td><span class="badge badge-blue">Moderate</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box red">
+    <strong>Business Significance:</strong> Education sector leads with a gap of 35.36 — educational institutions are rapidly adopting AI tools for personalized learning but lack qualified AI educators and data practitioners. Healthcare follows at 32.04 due to surging demand for AI-driven diagnostics and medical data systems.
+  </div>
+
+  
+  <h3>Q5 — What is the overall average salary?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Average_Salary_LPA), 2) <span class="sql-kw">AS</span> Overall_Avg_Salary_LPA<br /><span class="sql-kw">FROM</span> job_market;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Value</th><th>Range</th></tr></thead>
+      <tbody><tr><td>Overall Average Salary</td><td><strong>18.72 LPA</strong></td><td>Min: 7.6 LPA | Max: 33.7 LPA | Std Dev: 5.23</td></tr></tbody>
+    </table>
+  </div>
+  <div class="insight-box">
+    <strong>Business Significance:</strong> The average AI industry salary of 18.72 LPA (~₹1.56 lakh/month) is significantly above India's general IT industry average, confirming that AI skills command a substantial premium in the market.
+  </div>
+
+  
+  <h3>Q6 — Which city offers the highest average salary?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> City, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Average_Salary_LPA), 2) <span class="sql-kw">AS</span> Avg_Salary_LPA<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> City<br /><span class="sql-kw">ORDER BY</span> Avg_Salary_LPA <span class="sql-kw">DESC</span>;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Rank</th><th>City</th><th>Avg Salary (LPA)</th><th>vs Market Avg</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Bengaluru</strong></td><td><strong>22.48</strong></td><td><span class="badge badge-green">+3.76 above avg</span></td></tr>
+        <tr><td>2</td><td>Hyderabad</td><td>19.79</td><td><span class="badge badge-green">+1.07 above avg</span></td></tr>
+        <tr><td>3</td><td>Gurugram</td><td>19.43</td><td><span class="badge badge-green">+0.71 above avg</span></td></tr>
+        <tr><td>4</td><td>Mumbai</td><td>19.21</td><td><span class="badge badge-green">+0.49 above avg</span></td></tr>
+        <tr><td>5</td><td>Pune</td><td>18.84</td><td>≈ Market avg</td></tr>
+        <tr><td>6</td><td>Delhi NCR</td><td>18.03</td><td><span class="badge badge-orange">−0.69 below avg</span></td></tr>
+        <tr><td>7</td><td>Chennai</td><td>16.49</td><td><span class="badge badge-red">−2.23 below avg</span></td></tr>
+        <tr><td>8</td><td>Kochi</td><td>15.13</td><td><span class="badge badge-red">−3.59 below avg</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box green">
+    <strong>Business Significance:</strong> Bengaluru dominates with 22.48 LPA — 20% above the market average — driven by its dense AI startup ecosystem, MNC R&amp;D centers, and mature tech talent market. Kochi offers the lowest at 15.13 LPA, reflecting a less mature AI job market.
+  </div>
+
+  
+  <h3>Q7 — Which industry offers the lowest average salary?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Industry, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Average_Salary_LPA), 2) <span class="sql-kw">AS</span> Avg_Salary_LPA<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> Industry<br /><span class="sql-kw">ORDER BY</span> Avg_Salary_LPA <span class="sql-kw">ASC</span>;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Industry</th><th>Avg Salary (LPA)</th><th>Gap from Highest</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Manufacturing</strong></td><td><strong>17.76</strong></td><td><span class="badge badge-red">Lowest</span></td></tr>
+        <tr><td>Healthcare</td><td>18.45</td><td>−1.18 vs Education</td></tr>
+        <tr><td>IT Services</td><td>18.61</td><td>−1.02 vs Education</td></tr>
+        <tr><td>E-commerce</td><td>18.64</td><td>−0.99 vs Education</td></tr>
+        <tr><td>Telecommunications</td><td>18.86</td><td>−0.77 vs Education</td></tr>
+        <tr><td>BFSI</td><td>19.21</td><td>−0.42 vs Education</td></tr>
+        <tr><td><strong>Education</strong></td><td><strong>19.63</strong></td><td><span class="badge badge-green">Highest</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box orange">
+    <strong>Business Significance:</strong> Manufacturing offers the lowest average salary at 17.76 LPA, yet simultaneously has one of the highest skill gaps (30.06). This combination makes it a high-opportunity sector for AI talent willing to accept slightly lower initial pay in exchange for lower competition.
+  </div>
+
+  
+  <h3>Q8 — Which job roles are above/below the overall average salary?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Job_Role, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Average_Salary_LPA), 2) <span class="sql-kw">AS</span> Avg_Salary_LPA,<br />  <span class="sql-kw">CASE</span><br />    <span class="sql-kw">WHEN</span> <span class="sql-fn">AVG</span>(Average_Salary_LPA) &gt; (<span class="sql-kw">SELECT</span> <span class="sql-fn">AVG</span>(Average_Salary_LPA) <span class="sql-kw">FROM</span> job_market)<br />    <span class="sql-kw">THEN</span> <span class="sql-str">'Above Average'</span><br />    <span class="sql-kw">ELSE</span> <span class="sql-str">'Below Average'</span><br />  <span class="sql-kw">END</span> <span class="sql-kw">AS</span> Salary_Category<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> Job_Role<br /><span class="sql-kw">ORDER BY</span> Avg_Salary_LPA <span class="sql-kw">DESC</span>;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Job Role</th><th>Avg Salary (LPA)</th><th>vs Overall Avg (18.72)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Generative AI Developer</strong></td><td><strong>25.65</strong></td><td><span class="badge badge-above">Above Average</span></td></tr>
+        <tr><td>Machine Learning Engineer</td><td>23.47</td><td><span class="badge badge-above">Above Average</span></td></tr>
+        <tr><td>MLOps Engineer</td><td>21.56</td><td><span class="badge badge-above">Above Average</span></td></tr>
+        <tr><td>AI Engineer</td><td>20.60</td><td><span class="badge badge-above">Above Average</span></td></tr>
+        <tr><td>NLP Engineer</td><td>20.04</td><td><span class="badge badge-above">Above Average</span></td></tr>
+        <tr><td>Computer Vision Engineer</td><td>18.57</td><td><span class="badge badge-below">Below Average</span></td></tr>
+        <tr><td>Data Scientist</td><td>18.42</td><td><span class="badge badge-below">Below Average</span></td></tr>
+        <tr><td>Data Engineer</td><td>16.15</td><td><span class="badge badge-below">Below Average</span></td></tr>
+        <tr><td>Business Intelligence Analyst</td><td>11.80</td><td><span class="badge badge-below">Below Average</span></td></tr>
+        <tr><td>Data Analyst</td><td>10.30</td><td><span class="badge badge-below">Below Average</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box purple">
+    <strong>Business Significance:</strong> Five roles — Generative AI Developer, ML Engineer, MLOps Engineer, AI Engineer, and NLP Engineer — pay above the market average. Generative AI Developer leads at 25.65 LPA (+37% above avg), reflecting the explosive demand for GenAI skills. Data Analyst roles (10.30 LPA) are significantly below average, signaling market saturation in entry-level analytics.
+  </div>
+
+  
+  <h3>Q9 — Which skill has the lowest Skill Gap Score?</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Skill, <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Skill_Gap_Score), 2) <span class="sql-kw">AS</span> Avg_Skill_Gap_Score<br /><span class="sql-kw">FROM</span> job_market<br /><span class="sql-kw">GROUP BY</span> Skill<br /><span class="sql-kw">ORDER BY</span> Avg_Skill_Gap_Score <span class="sql-kw">ASC</span><br /><span class="sql-kw">LIMIT</span> 5;</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Skill</th><th>Avg Skill Gap Score</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Excel</strong></td><td><strong>−14.36</strong></td><td><span class="badge badge-blue">Oversupply</span></td></tr>
+        <tr><td>Communication</td><td>4.04</td><td><span class="badge badge-green">Near Balanced</span></td></tr>
+        <tr><td>Problem Solving</td><td>8.88</td><td><span class="badge badge-green">Near Balanced</span></td></tr>
+        <tr><td>Python</td><td>15.38</td><td><span class="badge badge-orange">Mild Shortage</span></td></tr>
+        <tr><td>SQL</td><td>17.84</td><td><span class="badge badge-orange">Mild Shortage</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box green">
+    <strong>Business Significance:</strong> Excel shows an oversupply (−14.36), meaning there are more Excel-proficient candidates than employers need. Soft skills like Communication and Problem Solving are near-balanced. Python and SQL have mild shortages despite being foundational — this indicates a large candidate pool for entry-level skills but persistent gaps in advanced applications.
+  </div>
+
+
+  
+  <h2>6. Python Analysis &amp; EDA Outputs</h2>
+
+  <h3>6.1 Descriptive Statistics</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Mean</th><th>Std Dev</th><th>Min</th><th>Max</th><th>Median</th></tr></thead>
+      <tbody>
+        <tr><td>Skill_Demand_Score</td><td>73.29</td><td>10.56</td><td>47.70</td><td>100.00</td><td>72.70</td></tr>
+        <tr><td>Candidate_Supply_Score</td><td>43.45</td><td>18.86</td><td>5.00</td><td>91.30</td><td>41.20</td></tr>
+        <tr><td>Skill_Gap_Score</td><td>29.84</td><td>23.41</td><td>−33.70</td><td>88.70</td><td>28.70</td></tr>
+        <tr><td>Average_Salary_LPA</td><td>18.72</td><td>5.23</td><td>7.60</td><td>33.70</td><td>19.30</td></tr>
+        <tr><td>Job_Postings_Count</td><td>51.11</td><td>21.52</td><td>1</td><td>116</td><td>50</td></tr>
+        <tr><td>AI_Automation_Exposure_Pct</td><td>46.91</td><td>14.96</td><td>10</td><td>87</td><td>46</td></tr>
+        <tr><td>Estimated_Training_Weeks</td><td>13.30</td><td>6.37</td><td>3</td><td>24</td><td>13</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.2 Gap Status Distribution</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Gap Status</th><th>Count</th><th>Percentage</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-red">Critical Shortage</span></td><td>229</td><td>57.2%</td><td>Demand &gt;&gt; Supply — urgent talent gap</td></tr>
+        <tr><td><span class="badge badge-orange">Shortage</span></td><td>95</td><td>23.8%</td><td>Demand &gt; Supply — noticeable gap</td></tr>
+        <tr><td><span class="badge badge-green">Balanced</span></td><td>57</td><td>14.2%</td><td>Demand ≈ Supply — healthy equilibrium</td></tr>
+        <tr><td><span class="badge badge-blue">Oversupply</span></td><td>19</td><td>4.8%</td><td>Supply &gt; Demand — saturated skill</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="insight-box red">
+    <strong>Key Finding:</strong> Over 81% (324 out of 400 records) show either Critical Shortage or Shortage status. The Indian AI job market is facing an overwhelming talent deficit — only 14.2% of skill–industry combinations are balanced.
+  </div>
+
+  <h3>6.3 Demand vs Supply by Skill Category</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Skill Category</th><th>Demand Score</th><th>Supply Score</th><th>Gap</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AI/ML</strong></td><td>80.06</td><td>27.48</td><td><strong>52.58</strong></td><td><span class="badge badge-red">Most Critical</span></td></tr>
+        <tr><td>Cloud</td><td>70.05</td><td>25.52</td><td>44.53</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>Data</td><td>73.88</td><td>49.86</td><td>24.02</td><td><span class="badge badge-orange">High</span></td></tr>
+        <tr><td>Programming</td><td>73.45</td><td>55.28</td><td>18.17</td><td><span class="badge badge-orange">Moderate</span></td></tr>
+        <tr><td>BI Tools</td><td>65.11</td><td>54.65</td><td>10.46</td><td><span class="badge badge-blue">Low</span></td></tr>
+        <tr><td>Soft Skill</td><td>70.87</td><td>63.93</td><td>6.94</td><td><span class="badge badge-green">Near Balanced</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.4 Correlation Analysis</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Variable Pair</th><th>Correlation</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>Skill_Gap_Score vs Candidate_Supply_Score</td><td><strong>−0.897</strong></td><td>Strong negative: Higher supply → lower gap (expected)</td></tr>
+        <tr><td>Skill_Gap_Score vs Skill_Demand_Score</td><td>0.615</td><td>Moderate positive: Higher demand → higher gap</td></tr>
+        <tr><td>Average_Salary_LPA vs AI_Automation_Exposure_Pct</td><td>−0.652</td><td>Strong negative: Roles with more automation risk earn less</td></tr>
+        <tr><td>Skill_Demand_Score vs Projected_Skill_Growth_Pct</td><td>0.462</td><td>Moderate: High-demand skills are also the fastest-growing</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.5 Year-wise Trends</h3>
+  <div class="two-col">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Year</th><th>Avg Skill Gap</th></tr></thead>
+        <tbody>
+          <tr><td>2023</td><td>30.78</td></tr>
+          <tr><td>2024</td><td>29.21</td></tr>
+          <tr><td>2025</td><td>30.05</td></tr>
+          <tr><td>2026</td><td>29.28</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Year</th><th>Avg Salary (LPA)</th></tr></thead>
+        <tbody>
+          <tr><td>2023</td><td>17.89</td></tr>
+          <tr><td>2024</td><td>17.91</td></tr>
+          <tr><td>2025</td><td>18.95</td></tr>
+          <tr><td>2026</td><td>20.24</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="insight-box green">
+    <strong>Key Finding:</strong> Salaries are on a clear upward trajectory (+13.1% from 2023 to 2026), while the skill gap has remained persistently high (around 29–31). This confirms demand is growing faster than training pipelines can produce qualified candidates.
+  </div>
+
+
+  
+  <h2>7. Data Visualizations Summary</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Chart</th><th>Type</th><th>Key Finding</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Top 10 Skills — Highest Skill Gap</td><td>Horizontal Bar</td><td>Generative AI / LLMs leads at 65.70; top 7 all above 34</td></tr>
+        <tr><td>2</td><td>Gap Status Distribution</td><td>Rose Pie</td><td>57.2% Critical Shortage; only 4.8% Oversupply</td></tr>
+        <tr><td>3</td><td>Avg Skill Gap by Industry</td><td>Column Bar</td><td>Education (35.36) and Healthcare (32.04) most affected</td></tr>
+        <tr><td>4</td><td>Demand vs Supply by Skill Category</td><td>Grouped Bar</td><td>AI/ML: 80.06 demand vs 27.48 supply — widest gap</td></tr>
+        <tr><td>5</td><td>Avg Salary by City</td><td>Column Bar</td><td>Bengaluru leads at 22.48 LPA; Kochi lowest at 15.13</td></tr>
+        <tr><td>6</td><td>Avg Salary by Industry</td><td>Column Bar</td><td>Education (19.63) highest; Manufacturing (17.76) lowest</td></tr>
+        <tr><td>7</td><td>Avg Salary by Job Role</td><td>Horizontal Bar</td><td>Gen AI Dev: 25.65 LPA; Data Analyst: 10.30 LPA</td></tr>
+        <tr><td>8</td><td>Skills with Lowest Gap</td><td>Column Bar</td><td>Excel in oversupply (−14.36); Soft skills near-balanced</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  
+  <h2>8. Key Business Insights</h2>
+
+  <h3>8.1 Skill Gap Insights</h3>
+  <div class="insight-box red">
+    <ul>
+      <li><strong>Generative AI / LLMs</strong> (65.70) has the most critical shortage — companies building GenAI products face the most acute hiring challenge</li>
+      <li><strong>MLOps</strong> (55.66) and <strong>Computer Vision</strong> (54.49) follow closely — operationalizing AI pipelines and vision-AI systems lack enough engineers</li>
+      <li>The top 7 shortage skills are all AI/ML and Cloud category skills — foundational tech skills</li>
+      <li><strong>Excel</strong> (−14.36) is in oversupply — the market has saturated Excel-proficient candidates</li>
+      <li>Soft skills (Communication: 4.04, Problem Solving: 8.88) are near-balanced — employers want both technical and interpersonal skills</li>
+    </ul>
+  </div>
+
+  <h3>8.2 Industry Insights</h3>
+  <div class="insight-box purple">
+    <ul>
+      <li><strong>Education</strong> leads all industries in skill gap (35.36) — edtech and university AI adoption is outpacing educator AI skills</li>
+      <li><strong>Healthcare</strong> (32.04) faces critical shortages in AI/ML and cloud skills for medical AI applications</li>
+      <li><strong>Telecommunications</strong> has the lowest gap (24.66) — relatively more balanced talent market due to mature digital transformation</li>
+      <li>All 7 industries show average gaps above 24, confirming the shortage is industry-wide, not sector-specific</li>
+    </ul>
+  </div>
+
+  <h3>8.3 Salary Insights</h3>
+  <div class="insight-box green">
+    <ul>
+      <li><strong>Bengaluru</strong> pays 22.48 LPA — 20% above market average — driven by tech density</li>
+      <li><strong>Kochi</strong> pays the least (15.13 LPA) but has lower cost of living and competitive real wages</li>
+      <li><strong>Generative AI Developer</strong> earns 25.65 LPA — the highest-paying role, +37% above market avg</li>
+      <li><strong>Data Analyst</strong> earns only 10.30 LPA — 45% below market avg — the most saturated entry role</li>
+      <li>AI-linked roles (Gen AI Dev, MLE, MLOps, AI Engineer, NLP) all pay above the 18.72 LPA average</li>
+      <li><strong>Education</strong> offers the highest salary by industry (19.63 LPA) despite being non-tech — a surprising premium for scarce AI educators</li>
+      <li>Strong negative correlation (−0.65) between salary and AI automation exposure: skills more likely to be automated already command lower salaries</li>
+    </ul>
+  </div>
+
+
+  
+  <h2>9. Recommendations</h2>
+
+  <div class="rec-item">
+    <div class="rec-num">1</div>
+    <div class="rec-text">
+      <strong>Students: Prioritize Generative AI, MLOps, and Cloud Skills</strong>
+      <span>The 3 highest-gap skills — Generative AI / LLMs (65.70), MLOps (55.66), and Computer Vision (54.49) — represent the best career investment. Courses in LangChain, Hugging Face, MLflow, Kubernetes, and AWS/Azure should be top priority for placement-focused learners.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">2</div>
+    <div class="rec-text">
+      <strong>Target Bengaluru and Hyderabad for Best Salary Outcomes</strong>
+      <span>Bengaluru (22.48 LPA) and Hyderabad (19.79 LPA) consistently offer above-average compensation. Job seekers should focus their search in these two cities, especially for roles like ML Engineer or Generative AI Developer which compound the salary advantage.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">3</div>
+    <div class="rec-text">
+      <strong>Aspire for High-Demand Roles: Generative AI Developer &amp; ML Engineer</strong>
+      <span>Gen AI Developer (25.65 LPA) and ML Engineer (23.47 LPA) are the most financially rewarding roles. These roles require Python, Machine Learning, Deep Learning, and either LLM or Computer Vision skills — a clear learning path students can follow.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">4</div>
+    <div class="rec-text">
+      <strong>Avoid Over-Investing in Excel and Entry-Level BI Skills Alone</strong>
+      <span>Excel is in oversupply (−14.36 gap score). Students who only develop Excel and basic BI skills will face a highly saturated market with lower salaries (BI Analyst: 11.80 LPA, Data Analyst: 10.30 LPA). These should be foundations, not end-goals.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">5</div>
+    <div class="rec-text">
+      <strong>Organizations in Education and Healthcare: Invest Urgently in AI Upskilling</strong>
+      <span>Education (35.36) and Healthcare (32.04) have the highest gaps but limited budgets. These sectors should form industry–academia partnerships, offer internal AI upskilling programs, and create fellowship pipelines with university data science departments.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">6</div>
+    <div class="rec-text">
+      <strong>Leverage Manufacturing's Under-Competition Opportunity</strong>
+      <span>Manufacturing has a high gap (30.06) but lower average salaries (17.76 LPA). For candidates willing to accept slightly lower starting pay, manufacturing offers faster career growth, quicker promotions, and less competition than IT Services or E-commerce.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">7</div>
+    <div class="rec-text">
+      <strong>Combine Technical + Soft Skills for Maximum Employability</strong>
+      <span>The correlation data shows technical demand is high, but soft skills (Communication, Problem Solving) are near-balanced and valued by employers. Candidates with both GenAI technical skills AND strong communication will differentiate themselves significantly.</span>
+    </div>
+  </div>
+
+  <div class="rec-item">
+    <div class="rec-num">8</div>
+    <div class="rec-text">
+      <strong>Build End-to-End AI Pipeline Skills (not just modeling)</strong>
+      <span>ETL / Data Pipelines (35.19 gap), Docker &amp; Kubernetes (39.71), and MLOps (55.66) show that production-readiness skills are extremely scarce. Students who can build, deploy, and monitor AI systems — not just train models — will command top salaries.</span>
+    </div>
+  </div>
+
+
+  
+  <h2>10. Final Conclusion</h2>
+
+  <p class="lead">
+    This analysis of 400 AI job market records across 8 Indian cities, 7 industries, 10 job roles, and 20 skills
+    reveals a consistent and urgent message: <strong>India's AI talent supply is critically lagging behind
+    rapidly accelerating employer demand.</strong>
+  </p>
+
+  <p>With an average Skill Gap Score of 29.84 and over 81% of records in Shortage or Critical Shortage status,
+  the market presents extraordinary opportunities for well-trained AI professionals. Skills in Generative AI / LLMs,
+  MLOps, Computer Vision, Machine Learning, and Deep Learning are the most scarce — and consequently
+  the highest paid.</p>
+
+  <p>Bengaluru leads in compensation (22.48 LPA), Generative AI Developers earn the most by role (25.65 LPA),
+  and salaries have risen consistently from 17.89 LPA in 2023 to 20.24 LPA in 2026 — a 13.1% increase in just
+  3 years with the gap showing no signs of closing.</p>
+
+  <div class="insight-box green">
+    <strong>Bottom Line for Students &amp; Job Seekers:</strong> Master Generative AI / LLMs, MLOps, and Cloud skills.
+    Target roles in ML Engineering or Generative AI Development. Aim for positions in Bengaluru or Hyderabad.
+    Focus on Education or BFSI for best combined salary and growth. This skillset places you in the top 20%
+    of the most sought-after talent pool in India's AI economy.
+  </div>
+
+  <div class="insight-box purple">
+    <strong>Bottom Line for Organizations:</strong> Invest in internal AI training programs today — especially in
+    Education and Healthcare sectors where the gap is widest. Partner with universities for custom AI curricula.
+    Consider Manufacturing if you want to build an AI team faster and more affordably than in hyper-competitive
+    IT Services or E-commerce talent pools.
+  </div>
+
+  <hr class="divider" />
+
+  
+  <h3 style="text-align:center;color:#1a2744;margin-bottom:16px">Project Summary at a Glance</h3>
+  <div class="kpi-row">
+    <div class="kpi-card kpi-accent"><div class="value">400</div><div class="label">Records Analyzed</div></div>
+    <div class="kpi-card"><div class="value">9</div><div class="label">SQL Queries Run</div></div>
+    <div class="kpi-card kpi-green"><div class="value">0</div><div class="label">Data Issues Found</div></div>
+    <div class="kpi-card kpi-purple"><div class="value">8</div><div class="label">Charts Created</div></div>
+    <div class="kpi-card kpi-orange"><div class="value">65.70</div><div class="label">Max Skill Gap</div><div class="sub">Generative AI / LLMs</div></div>
+    <div class="kpi-card"><div class="value">22.48</div><div class="label">Top City Salary</div><div class="sub">Bengaluru LPA</div></div>
+  </div>
+
+  <div class="footer">
+    <p>AI Job Market &amp; Skill Gap Analysis — Dataset: job_market_cleaned.xlsx | Analysis: SQL (SQLite) + Python (Pandas, NumPy) | 400 Records | 2023–2026</p>
+    <p style="margin-top:6px">Made with IBM Bob</p>
+  </div>
+
+</div>
+</body>
+</html>
